@@ -49,8 +49,14 @@ let currentPage = 1;
 let writingFading = false;
 let writingFadeOpacity = 1;
 
-// DONATE
+// DONATE BUTTON
 const donateButton = document.getElementById("donateButton");
+
+// BACK BUTTON
+const backButton = document.getElementById("backButton");
+
+// Keep the Back button above all page overlays
+document.body.appendChild(backButton);
 
 // VENTING OPTION
 let selectedVent = null;
@@ -63,7 +69,7 @@ let nextPage = null;
 // LET GO
 let letGoStartTime = null;
 let letGoStarted = false;
-
+ 
 const breathingPhases = [
     { name: "Breathe in", duration: 6 },
     { name: "Hold", duration: 4 },
@@ -450,14 +456,6 @@ canvas.addEventListener("click", (event) => {
 
 });
 
-// feelingsBox.addEventListener("keydown", (event) => {
-
-//     if (event.key !== "Enter" || currentPage !== 5) return;
-
-//     event.preventDefault();
-//     screamButtonImage.click(); 
-// });
-
 feelingsBox.addEventListener("keydown", (event) => {
 
     if (event.key !== "Enter" || currentPage !== 5) return;
@@ -608,6 +606,28 @@ liveVentCard.addEventListener("click", () => {
     ventRoomNotice.textContent = "";
 });
 
+// BACK BUTTON
+backButton.addEventListener("click", () => {
+
+    if (fading) return;
+
+    // VENT CHAT → CHOOSE YOUR VENT SPACE
+    if (currentPage === 6 && ventRoomChosen) {
+
+        ventRoomChosen = false;
+        startPageTransition(6);
+
+        return;
+    }
+
+    // OTHER PAGES → PAGE 2
+    ventRoomSelection.style.display = "none";
+    ventBox.style.display = "none";
+
+    startPageTransition(2);
+
+});
+
 // ==================================================
 // HELPERS
 // ==================================================
@@ -652,6 +672,20 @@ function pageController() {
     // DONATE — visible on every page except page 1
     donateButton.style.display =
     currentPage !== 1 ? "inline-block" : "none";
+
+    // SCREAM BOX — visible only on Page 5
+    feelingsBox.style.display =
+    currentPage === 5 ? "block" : "none";
+
+    // BACK BUTTON — visible from page 3 onwards
+    backButton.style.display =
+    currentPage >= 3 ? "block" : "none";
+
+    // HIDE VENT ELEMENTS WHEN LEAVING PAGE 6
+    if (currentPage !== 6) {
+        ventRoomSelection.style.display = "none";
+        ventBox.style.display = "none";
+    }
 
     if (currentPage === 1) {
 
@@ -1115,26 +1149,6 @@ function drawOfficeDoorPage() {
 
     ctx.restore();
 
-    // Door label
-    ctx.save();
-
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-
-    ctx.font = "bold 32px Arial";
-
-    ctx.fillStyle =
-        doorHovered
-            ? "#ffffff"
-            : "#c8c8c8";
-
-    ctx.fillText(
-        "OFFICE",
-        canvas.width / 2,
-        doorY + 70
-    );
-
-    ctx.restore();
 }
 
 // ==================================================

@@ -390,3 +390,31 @@ canvas {
         opacity: 0;
     }
 }
+
+#backButton {
+    position: fixed;
+    top: 20px;
+    left: 25px;
+    z-index: 2147483647;
+    pointer-events: auto;
+
+    padding: 8px 12px;
+
+    background: transparent;
+    color: #e8dfd2;
+    border: 1px solid #e8dfd2;
+    border-radius: 3px;
+
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 2px;
+
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+#backButton:hover {
+    background: #e8dfd2;
+    color: #111318;
+}
