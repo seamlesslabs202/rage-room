@@ -411,7 +411,7 @@ canvas.addEventListener("click", (event) => {
     const cardHeight = 165;
     const gap = 20;
 
-    const optionsCount = 5;
+    const optionsCount = 4;
 
     const totalWidth =
         optionsCount * cardWidth +
@@ -423,13 +423,11 @@ canvas.addEventListener("click", (event) => {
     const y =
         canvas.height / 2 - 55;
 
-    // SCREAM = option index 2
-    const screamX =
-        startX + 2 * (cardWidth + gap);
+    // SCREAM = option index 1
+    const screamX = startX + 1 * (cardWidth + gap);
 
     // LET IT GO = option index 4
-    const letGoX =
-        startX + 4 * (cardWidth + gap);
+    const letGoX = startX + 3 * (cardWidth + gap);
 
     // SCREAM click
     if (
@@ -913,11 +911,6 @@ function drawChooseVentPage() {
             subtitle: "Get it out. No filter.",
             symbol: "📝"
         },
-        // {
-        //     title: "BURY",
-        //     subtitle: "Bury anyone you like to.",
-           
-        // },
         {
             title: "LET IT GO",
             subtitle: "A little breathing.",
