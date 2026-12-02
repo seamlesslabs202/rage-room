@@ -162,6 +162,7 @@ const ventBox = document.getElementById("ventBox");
 const ventMessageElement = document.getElementById("ventMessage");
 let ventMessageTimeout;
 let ventMessage = "";
+let liveVentMessages = [];
 
 // PAGE TIMEOUTS
 let animationFrameId = null;
@@ -257,7 +258,6 @@ canvas.addEventListener("mousedown", () => {
             "smash",
             "scream",
             "vent",
-            //"bury",
             "letgo"
         ];
 
@@ -293,10 +293,12 @@ canvas.addEventListener("mousedown", () => {
                 }
 
                 if (option === "scream") {
+                    resetScreamPage();
                     startPageTransition(5);
                 }
 
                 if (option === "vent") {
+                    clearAllVentMessages();
                     startPageTransition(6);
                 }
 
@@ -363,11 +365,15 @@ canvas.addEventListener("mousedown", () => {
                     if (feelingsBox.classList.contains("feelings-disappear")) {
                             return;
                     }
-
-                        // Fade and shrink the feelings box
+                    
+                    
+                    // Start a new scream
+                    screamCancelled = false;
+                    // Fade and shrink the feelings box
                     feelingsBox.classList.add("feelings-disappear");
 
                     feelingsBox.addEventListener("animationend", function onDisappear(event) {
+                                    if (screamCancelled || currentPage !== 5) return;
                                     if (event.animationName !== "dissolveIntoDark") return;
 
                                     // Hide the feelings box
@@ -472,16 +478,10 @@ feelingsBox.addEventListener("keydown", (event) => {
 
 screamAgainLink.addEventListener("click", () => {
 
-    screamAgainMode = false;
+    resetScreamPage();
 
-    document.getElementById("scream-again-message").style.display = "none";
-    afterScreamMessage.style.display = "none";
-
-    screamButtonImage.style.display = "block";
-
-    feelingsBox.classList.remove("feelings-disappear");
-    feelingsBox.style.display = "block";
     feelingsBox.value = "";
+
 });
 
 ventBox.addEventListener("keydown", (event) => {
@@ -528,12 +528,6 @@ ventBox.addEventListener("keydown", (event) => {
 
     // Insert the new message
     ventMessageElement.textContent = text;
-    
-    // // VENT MESSAGE COLOR
-    // const pastelColor =
-    //     `hsl(${Math.random() * 360}, 70%, 80%)`;
-
-    // ventMessageElement.style.color = pastelColor;
 
     const randomColor =
         `hsl(${Math.random() * 360}, 85%, 75%)`;
@@ -546,23 +540,20 @@ ventBox.addEventListener("keydown", (event) => {
     ventMessageElement.style.width =
         canvas.clientWidth * 0.7 + "px";
 
-    // Measure the message after making it visible
     const messageWidth = ventMessageElement.offsetWidth;
     const messageHeight = ventMessageElement.offsetHeight;
 
-    // Choose a random position that keeps the message on the canvas
+    // RANDOM HORIZONTAL POSITION
     const randomX =
-        Math.random() * (canvas.clientWidth - messageWidth) +
-        messageWidth / 2;
+        messageWidth / 2 +
+        Math.random() * (canvas.clientWidth - messageWidth);
 
-    const ventBoxTop =
-    ventBox.getBoundingClientRect().top - canvas.getBoundingClientRect().top;
-
+    // RANDOM VERTICAL POSITION
     const randomY =
-        Math.random() * (ventBoxTop - messageHeight) +
-        messageHeight / 2;
+        messageHeight / 2 +
+        Math.random() * (canvas.clientHeight - messageHeight);
 
-    // Position the message relative to the canvas
+    // POSITION RELATIVE TO CANVAS
     ventMessageElement.style.left =
         canvas.offsetLeft + randomX + "px";
 
@@ -609,6 +600,50 @@ backButton.addEventListener("click", () => {
 
     if (fading) return;
 
+    // SCREAM PAGE — AUDIO / ANIMATION STILL RUNNING
+    if (currentPage === 5 && !screamAgainMode) {
+
+        screamCancelled = true;
+
+        // Stop audio
+        screamAudio.pause();
+        screamAudio.currentTime = 0;
+
+        // Stop CSS animation immediately
+        feelingsBox.style.animation = "none";
+        feelingsBox.classList.remove("feelings-disappear");
+        feelingsBox.value = "";
+
+        // Force the browser to apply the animation reset
+        void feelingsBox.offsetWidth;
+
+        // Hide after-scream messages
+        afterScreamMessage.classList.remove("show-message");
+        afterScreamMessage.style.display = "none";
+
+        document.getElementById("scream-again-message").style.display = "none";
+
+        startPageTransition(2);
+        return;
+    }
+
+    // SCREAM PAGE — AFTER-SCREAM MESSAGES DISPLAYED
+    if (currentPage === 5 && screamAgainMode) {
+
+        screamCancelled = true;
+
+        // Hide both messages
+        afterScreamMessage.classList.remove("show-message");
+        afterScreamMessage.style.display = "none";
+
+        document.getElementById("scream-again-message").style.display = "none";
+
+        // Reset Scream page
+        resetScreamPage();
+
+        return;
+    }
+
     // VENT CHAT → CHOOSE YOUR VENT SPACE
     if (currentPage === 6 && ventRoomChosen) {
 
@@ -653,6 +688,8 @@ function isSmashed(id) {
 function startPageTransition(page) {
 
     if (fading) return;
+
+    clearAllVentMessages();
 
     nextPage = page;
     fading = true;
@@ -3610,6 +3647,59 @@ function drawScreamPage() {
     ctx.restore();
 }
 
+function resetScreamPage() {
+
+    screamCancelled = true;
+
+    feelingsBox.getAnimations().forEach(animation => {
+        animation.cancel();
+    });
+
+    screamAgainMode = false;
+
+    document.getElementById("scream-again-message").style.display = "none";
+
+    afterScreamMessage.classList.remove("show-message");
+    afterScreamMessage.style.display = "none";
+
+    screamButtonImage.style.display = "block";
+
+    feelingsBox.classList.remove("feelings-disappear");
+    feelingsBox.style.animation = "";
+    feelingsBox.style.display = "block";
+    feelingsBox.style.opacity = "";
+    feelingsBox.style.transform = "";
+    feelingsBox.value = "";
+
+}
+
+function clearScreamMessages() {
+
+    // Restore feelings box
+    feelingsBox.classList.remove("feelings-disappear");
+    feelingsBox.style.display = "block";
+    feelingsBox.style.opacity = "";
+    feelingsBox.style.transform = "";
+
+    // Restore scream button
+    screamButtonImage.style.display = "block";
+
+    // Hide "Let's pretend that was normal"
+    afterScreamMessage.classList.remove("show-message");
+    afterScreamMessage.style.display = "none";
+
+    // Hide "Let's scream again"
+    const screamAgainMessage =
+        document.getElementById("scream-again-message");
+
+    if (screamAgainMessage) {
+        screamAgainMessage.style.display = "none";
+    }
+
+    // Reset scream mode
+    screamAgainMode = false;
+}
+
 // VENT PAGE
 function drawVentPage() {
 
@@ -3648,32 +3738,66 @@ function drawVentPage() {
 
 // LIVE VENT MESSAGE
 function displayLiveVentMessage(text) {
+
     const message = document.createElement("div");
 
     message.className = "vent-live-message";
     message.textContent = text;
 
-    // Give each message its own random pastel color.
     message.style.color =
         `hsl(${Math.random() * 360}, 85%, 75%)`;
 
-    // Position the message relative to the canvas.
     const canvasRect = canvas.getBoundingClientRect();
-    const ventBoxRect = ventBox.getBoundingClientRect();
 
-    message.style.left =
-        canvasRect.left + canvas.clientWidth / 2 + "px";
-
-    message.style.top =
-        canvasRect.top + Math.random() *
-        Math.max(0, ventBoxRect.top - canvasRect.top) + "px";
+    // Set message width
+    message.style.width = canvas.clientWidth * 0.75 + "px";
 
     document.body.appendChild(message);
 
-    // Remove this particular message after 8 seconds.
+    // Measure actual message dimensions
+    const messageWidth = message.offsetWidth;
+    const messageHeight = message.offsetHeight;
+
+    // Random horizontal position
+    const randomX =
+        messageWidth / 2 +
+        Math.random() * (canvas.clientWidth - messageWidth);
+
+    // Random vertical position
+    const randomY =
+        messageHeight / 2 +
+        Math.random() * (canvas.clientHeight - messageHeight);
+
+    // Position relative to canvas
+    message.style.left = canvasRect.left + randomX + "px";
+    message.style.top = canvasRect.top + randomY + "px";
+
+    liveVentMessages.push(message);
+
     setTimeout(() => {
         message.remove();
+
+        liveVentMessages =
+            liveVentMessages.filter(item => item !== message);
+
     }, 8000);
+}
+
+// CLEARS VENT MESSAGES ON NAVIGATING BACK
+function clearAllVentMessages() {
+
+    // PRIVATE VENTSPACE
+    clearTimeout(ventMessageTimeout);
+
+    ventMessageElement.classList.remove("show");
+    ventMessageElement.style.display = "none";
+    ventMessageElement.style.opacity = "0";
+    ventMessageElement.textContent = "";
+
+    // LIVE VENT CHAT
+    liveVentMessages.forEach(message => message.remove());
+
+    liveVentMessages = [];
 }
 
 // LET IT GO PAGE
