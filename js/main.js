@@ -71,10 +71,10 @@ let letGoStartTime = null;
 let letGoStarted = false;
  
 const breathingPhases = [
-    { name: "Breathe in", duration: 6 },
+    { name: "Breathe in", duration: 4 },
     { name: "Hold", duration: 4 },
     { name: "Breathe out", duration: 6 },
-    { name: "Rest", duration: 6 }
+    { name: "Hold", duration: 4 }
 ];
 
 const breathingCycleDuration = 22;
