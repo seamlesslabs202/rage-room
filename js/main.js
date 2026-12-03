@@ -77,7 +77,7 @@ const breathingPhases = [
     { name: "Hold", duration: 4 }
 ];
 
-const breathingCycleDuration = 22;
+const breathingCycleDuration = 18;
 
 // DOOR
 let doorX = 0;
