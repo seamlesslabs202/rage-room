@@ -289,7 +289,8 @@ canvas.addEventListener("mousedown", () => {
                 console.log("Current page:", currentPage);
 
                 if (option === "smash") {
-                startPageTransition(3);
+                    resetSmashPage();
+                    startPageTransition(3);
                 }
 
                 if (option === "scream") {
@@ -3568,6 +3569,43 @@ function drawFireworks() {
     }
 }
 
+// RESTORE SMASH PAGE TO ITS ORIGINAL STATE
+function resetSmashPage() {
+
+    // RESET SMASHED OBJECTS
+    smashedObjects.clear();
+    hitCounts.clear();
+
+    // RESET HAMMER
+    hammerAngle = HAMMER_REST_ANGLE;
+    hammerSwinging = false;
+    hammerReturning = false;
+
+    // RESET DEBRIS AND PARTICLES
+    debris.length = 0;
+    particles.length = 0;
+    fireworks.length = 0;
+
+    // RESET HIT MESSAGES
+    showEntranceHit = true;
+    hitAgainText = "";
+    hitAgainTimer = 0;
+    hitAgainOpacity = 0;
+
+    // RESET SCREEN SHAKE
+    screenShake = 0;
+    screenShakeTimer = 0;
+
+    // RESET CELEBRATION
+    celebrationStarted = false;
+    legendTextOpacity = 0;
+
+    // STOP FIREWORK AUDIO
+    fireworkAudio.pause();
+    fireworkAudio.currentTime = 0;
+
+}
+
 // SCREAM PAGE
 function drawScreamPage() {
 
@@ -4191,9 +4229,7 @@ function gameLoop() {
     pageController();
 
     animationFrameId = requestAnimationFrame(gameLoop);
-    // requestAnimationFrame(
-    //     gameLoop
-    // );
+
 }
 
 gameLoop();
