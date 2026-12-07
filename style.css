@@ -20,33 +20,30 @@ canvas {
     height: 100vh;
 }
 #donateButton {
+    position: fixed;
     top: 20px;
     right: 25px;
-    position: fixed;
     left: auto;
     transform: translateX(-50%);
     z-index: 100;
 
-    padding: 8px 10px;
+    width: auto;
+    max-width: fit-content;
+    box-sizing: border-box;
+    white-space: nowrap;
+
+    padding: 5px 6px;
+
     background: transparent;
     color: #e8dfd2;
     border: 1px solid #e8dfd2;
     border-radius: 3px;
-
-    width: auto;
-    max-width: fit-content;
-    padding: 5px 6px;
-    font-size: 10px;
-    letter-spacing: 0;
-    box-sizing: border-box;
-    white-space: nowrap;
 
     font-family: Arial, sans-serif;
     font-size: 10px;
     font-weight: bold;
     letter-spacing: 2px;
     text-decoration: none;
-
 }
 
 #donateButton:hover {
@@ -378,24 +375,6 @@ canvas {
     animation: ventFade 8s linear forwards;
 }
 
-@keyframes ventFade {
-    0% {
-        opacity: 0;
-    }
-
-    12.5% {
-        opacity: 1;
-    }
-
-    87.5% {
-        opacity: 1;
-    }
-
-    100% {
-        opacity: 0;
-    }
-}
-
 #backButton {
     position: fixed;
     top: 20px;
@@ -451,4 +430,98 @@ canvas {
     max-width: 700px;
     margin: 12px auto;
     font-size: 14px;
+}
+
+.site-navigation {
+    position: absolute;
+    top: 25px;
+    right: 10px;
+    z-index: 1000;
+    display: flex;
+    gap: 10px;
+}
+
+.site-navigation a {
+    color: #aaa5b5;
+    text-decoration: none;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    transition: color 0.2s ease;
+}
+
+.site-navigation a:hover {
+    color: #ffffff;
+}
+
+/* SHARED CONTENT PAGES — ABOUT & FAQ */
+
+.content-page {
+    background: #111318;
+    color: #aaa5b5;
+    font-family: Arial, sans-serif;
+    line-height: 1.7;
+}
+
+.content-page nav {
+    display: flex;
+    justify-content: flex-end;
+    gap: 22px;
+    padding: 20px 25px;
+}
+
+.content-page nav a {
+    color: #aaa5b5;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.content-page nav a:hover {
+    color: #ffffff;
+}
+
+.content-page main {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.content-page h1,
+.content-page h2,
+.content-page h3 {
+    color: #f2f0f5;
+}
+
+.content-page h1 {
+    font-size: 30px;
+    margin-bottom: 35px;
+}
+
+.content-page h2 {
+    font-size: 19px;
+    margin-top: 30px;
+    margin-bottom: 8px;
+}
+
+.content-page p,
+.content-page li {
+    font-size: 15px;
+}
+
+.content-page ul {
+    padding-left: 22px;
+}
+
+.content-page footer {
+    text-align: center;
+    padding: 30px 20px;
+    font-size: 13px;
+}
+
+.content-page .experience {
+    margin-bottom: 25px;
+}
+
+.content-page .experience h3 {
+    font-size: 17px;
+    margin-bottom: 5px;
 }

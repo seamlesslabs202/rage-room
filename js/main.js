@@ -601,6 +601,14 @@ backButton.addEventListener("click", () => {
 
     if (fading) return;
 
+    // CHOOSE YOUR WAY TO VENT → LANDING PAGE
+    if (currentPage === 2) {
+
+        startPageTransition(1);
+
+        return;
+    }
+
     // SCREAM PAGE — AUDIO / ANIMATION STILL RUNNING
     if (currentPage === 5 && !screamAgainMode) {
 
@@ -713,9 +721,9 @@ function pageController() {
     feelingsBox.style.display =
     currentPage === 5 ? "block" : "none";
 
-    // BACK BUTTON — visible from page 3 onwards
+    // BACK BUTTON — visible from page 2 onwards
     backButton.style.display =
-    currentPage >= 3 ? "block" : "none";
+    currentPage >= 2 ? "block" : "none";
 
     // HIDE VENT ELEMENTS WHEN LEAVING PAGE 6
     if (currentPage !== 6) {
