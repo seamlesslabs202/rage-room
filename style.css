@@ -432,6 +432,11 @@ canvas {
     font-size: 14px;
 }
 
+#seo-content a {
+    color: #c4b5fd;
+    text-decoration: underline;
+}
+
 .site-navigation {
     position: absolute;
     top: 25px;
