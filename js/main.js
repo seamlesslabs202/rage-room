@@ -1,41 +1,100 @@
-// CONNECT TO THE CLIENT SERVER
-const SUPABASE_URL = "https://iooaevzzyxhgrouymwyy.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_MC9IlztWUNt1yw0Qvahs6A_hqCUptAY";
+// CONNECT TO THE CLIENT SERVER - SUPABASE — INITIALISE ON DEMAND
 
-console.log("Supabase library:", window.supabase);
-
-const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_PUBLISHABLE_KEY
-);
-
-console.log("Supabase client created:", !!supabaseClient);
+let supabaseClient = null;
+let ventChannel = null;
+let supabaseLoadPromise = null;
 
 const ventSenderId = crypto.randomUUID();
 
-const ventChannel = supabaseClient
-    .channel("public-vent-wall")
-    .on(
-        "broadcast",
-        { event: "vent-message" },
-        ({ payload }) => {
-            if (typeof payload?.text !== "string") return;
+async function initializeSupabase() {
 
-            console.log("Message received from The Void:", payload);
+    if (ventChannel) {
+        return ventChannel;
+    }
 
-            // Don't display your own message twice.
-            if (payload.senderId === ventSenderId) return;
+    if (!supabaseLoadPromise) {
 
-            displayLiveVentMessage(payload.text);
-        }
-    )
-    .subscribe((status, err) => {
-        console.log("The Void channel status:", status);
+        supabaseLoadPromise = new Promise((resolve, reject) => {
 
-        if (err) {
-            console.error("The Void subscription error:", err);
-        }
-    });
+            function createVentClient() {
+
+                try {
+
+                    if (!window.supabase?.createClient) {
+                        throw new Error("Supabase library failed to load.");
+                    }
+
+                    const SUPABASE_URL = "https://iooaevzzyxhgrouymwyy.supabase.co";
+                    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_MC9IlztWUNt1yw0Qvahs6A_hqCUptAY";
+
+                    supabaseClient = window.supabase.createClient(
+                        SUPABASE_URL,
+                        SUPABASE_PUBLISHABLE_KEY
+                    );
+
+                    ventChannel = supabaseClient
+                        .channel("public-vent-wall")
+                        .on(
+                            "broadcast",
+                            { event: "vent-message" },
+                            ({ payload }) => {
+
+                                if (typeof payload?.text !== "string") return;
+                                if (payload.senderId === ventSenderId) return;
+
+                                displayLiveVentMessage(payload.text);
+                            }
+                        )
+                        .subscribe((status, err) => {
+
+                            console.log("The Void channel status:", status);
+
+                            if (status === "SUBSCRIBED") {
+                                resolve(ventChannel);
+                            }
+
+                            if (
+                                status === "CHANNEL_ERROR" ||
+                                status === "TIMED_OUT" ||
+                                status === "CLOSED"
+                            ) {
+                                reject(err || new Error("Live chat connection failed."));
+                            }
+                        });
+
+                } catch (error) {
+                    reject(error);
+                }
+            }
+
+            if (window.supabase?.createClient) {
+                createVentClient();
+                return;
+            }
+
+            const script = document.createElement("script");
+
+            script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+            script.async = true;
+            script.onload = createVentClient;
+
+            script.onerror = () => {
+                reject(new Error("Could not load Supabase library."));
+            };
+
+            document.head.appendChild(script);
+        }).catch(error => {
+
+            supabaseLoadPromise = null;
+            ventChannel = null;
+            supabaseClient = null;
+
+            throw error;
+        });
+    }
+
+    return supabaseLoadPromise;
+}
 
 let liveVentMode = false;
 
@@ -586,14 +645,40 @@ privateVentCard.addEventListener("click", () => {
 
 });
 
-liveVentCard.addEventListener("click", () => {
+liveVentCard.addEventListener("click", async () => {
+
     liveVentMode = true;
     ventRoomChosen = true;
 
     ventRoomSelection.style.display = "none";
     ventBox.value = "";
     ventBox.style.display = "block";
-    ventRoomNotice.textContent = "";
+
+    // Wait until the live chat connection is ready
+    ventBox.disabled = true;
+    ventBox.placeholder = "Connecting to The Void...";
+
+    try {
+
+        await initializeSupabase();
+
+        ventBox.disabled = false;
+        ventBox.placeholder = "What's on your mind...?";
+
+    } catch (error) {
+
+        console.error("Live chat connection failed:", error);
+
+        liveVentMode = false;
+        ventRoomChosen = false;
+
+        ventBox.style.display = "none";
+        ventRoomSelection.style.display = "block";
+
+        ventRoomNotice.textContent =
+            "Unable to connect to live chat. Please try again.";
+
+    }
 });
 
 // BACK BUTTON
