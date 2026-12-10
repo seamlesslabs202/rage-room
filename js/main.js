@@ -965,7 +965,7 @@ function drawLandingPage() {
     ctx.font =
     "bold 42px Arial";
     ctx.fillText(
-        "WELCOME TO THE RAGE ROOM",
+        "WELCOME TO THE VENT VERSE",
         canvas.width / 2,
         200
     );
